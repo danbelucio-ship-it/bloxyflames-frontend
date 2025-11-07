@@ -1,72 +1,69 @@
 import React from "react";
 
-export default function Home() {
+export default function Home({ setActivePage }) {
   return (
-    <main
+    <div
       style={{
-        flex: 1,
+        minHeight: "100vh",
+        background: "#0d111d",
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
         justifyContent: "center",
-        textAlign: "center",
-        backgroundColor: "#0b0f1d",
-        color: "white",
+        alignItems: "center",
+        color: "#fff",
         fontFamily: "Poppins, sans-serif",
-        minHeight: "calc(100vh - 85px)", // minus navbar height
+        textAlign: "center",
       }}
     >
-      {/* 🧨 Hero Section */}
-      <div>
-        <h2
-          style={{
-            fontSize: "40px",
-            marginBottom: "20px",
-            color: "#ffffff",
-          }}
-        >
-          Welcome to{" "}
-          <span style={{ color: "#ff6600" }}>
-            BloxyFlames
-          </span>
-        </h2>
+      {/* 🔥 Top Text */}
+      <h1
+        style={{
+          fontSize: "44px",
+          fontWeight: "700",
+          marginBottom: "12px",
+        }}
+      >
+        Welcome to <span style={{ color: "#ff7a00" }}>BloxyFlames</span>
+      </h1>
 
-        <p
-          style={{
-            color: "#bbb",
-            fontSize: "18px",
-            marginBottom: "40px",
-            maxWidth: "600px",
-          }}
-        >
-          The hottest way to play, flip, and win gems.
-        </p>
+      {/* 🔹 Tagline */}
+      <p
+        style={{
+          color: "rgba(255,255,255,0.7)",
+          fontSize: "18px",
+          marginBottom: "36px",
+          maxWidth: "600px",
+          lineHeight: "1.6",
+        }}
+      >
+        The hottest way to flip pets, gems, and dominate the leaderboard.{" "}
+        <span style={{ color: "#ff7a00", fontWeight: "600" }}>Flip PS99 now 🔥</span>
+      </p>
 
-        <button
-          style={{
-            background: "linear-gradient(90deg, #ff6600 0%, #ff944d 100%)",
-            color: "#fff",
-            border: "none",
-            borderRadius: "10px",
-            padding: "16px 40px",
-            fontSize: "18px",
-            fontWeight: "600",
-            cursor: "pointer",
-            boxShadow: "0 0 15px rgba(255,100,0,0.5)",
-            transition: "transform 0.2s, box-shadow 0.3s",
-          }}
-          onMouseOver={(e) => {
-            e.target.style.transform = "scale(1.05)";
-            e.target.style.boxShadow = "0 0 25px rgba(255,120,0,0.8)";
-          }}
-          onMouseOut={(e) => {
-            e.target.style.transform = "scale(1)";
-            e.target.style.boxShadow = "0 0 15px rgba(255,100,0,0.5)";
-          }}
-        >
-          Play Coinflip 🔥
-        </button>
-      </div>
-    </main>
+      {/* 🔸 Button */}
+      <button
+        onClick={() => setActivePage("Coinflip")}
+        style={{
+          background: "linear-gradient(90deg, #ff7a00, #ff9c33)",
+          color: "#fff",
+          border: "none",
+          borderRadius: "10px",
+          padding: "14px 40px",
+          fontSize: "18px",
+          fontWeight: "700",
+          cursor: "pointer",
+          boxShadow: "0 0 25px rgba(255,122,0,0.4)",
+          transition: "0.25s",
+        }}
+        onMouseEnter={(e) =>
+          (e.currentTarget.style.boxShadow = "0 0 40px rgba(255,122,0,0.8)")
+        }
+        onMouseLeave={(e) =>
+          (e.currentTarget.style.boxShadow = "0 0 25px rgba(255,122,0,0.4)")
+        }
+      >
+        Play Coinflip 🔥
+      </button>
+    </div>
   );
 }

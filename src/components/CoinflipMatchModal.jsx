@@ -3,6 +3,8 @@ import hCoin from "../assets/icons/hcoin.png";
 import tCoin from "../assets/icons/tcoin.png";
 import orIcon from "../assets/icons/ors.png";
 
+const fmt = (n) => (Number(n) || 0).toLocaleString();
+
 export default function CoinflipMatchModal({ flip, onClose }) {
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -12,9 +14,16 @@ export default function CoinflipMatchModal({ flip, onClose }) {
   const creatorCoin = flip.creator.choice === "H" ? hCoin : tCoin;
   const opponentCoin = flip.creator.choice === "H" ? tCoin : hCoin;
 
-  const total = flip.creator.amount + (flip.opponent?.amount || 0);
-  const creatorPercent = ((flip.creator.amount / total) * 100).toFixed(2);
-  const opponentPercent = ((flip.opponent?.amount / total) * 100).toFixed(2);
+  const creatorAmt = Number(flip.creator?.amount) || 0;
+  const opponentAmt = Number(flip.opponent?.amount) || 0;
+  const total = creatorAmt + opponentAmt;
+
+  const creatorPercent =
+    total > 0 ? ((creatorAmt / total) * 100).toFixed(2) : "100.00";
+  const opponentPercent =
+    total > 0 ? ((opponentAmt / total) * 100).toFixed(2) : "0.00";
+
+  const hasOpponent = !!flip.opponent;
 
   return (
     <div
@@ -22,8 +31,8 @@ export default function CoinflipMatchModal({ flip, onClose }) {
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(0,0,0,0.7)",
-        backdropFilter: "blur(4px)",
+        background: "rgba(0,0,0,0.8)",
+        backdropFilter: "blur(6px)",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
@@ -33,14 +42,14 @@ export default function CoinflipMatchModal({ flip, onClose }) {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: "900px",
+          width: "940px",
           background: "#0d111d",
           borderRadius: "14px",
-          border: "1px solid rgba(255,255,255,0.05)",
-          boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+          border: "1px solid rgba(255,255,255,0.06)",
+          boxShadow: "0 10px 40px rgba(0,0,0,0.7)",
           color: "#fff",
           fontFamily: "Poppins, sans-serif",
-          padding: "32px 24px",
+          padding: "40px 28px",
           textAlign: "center",
           position: "relative",
         }}
@@ -52,8 +61,8 @@ export default function CoinflipMatchModal({ flip, onClose }) {
             position: "absolute",
             top: "18px",
             right: "18px",
-            width: "32px",
-            height: "32px",
+            width: "36px",
+            height: "36px",
             borderRadius: "50%",
             border: "none",
             background: "#e1524a",
@@ -66,24 +75,40 @@ export default function CoinflipMatchModal({ flip, onClose }) {
           ✕
         </button>
 
-        {/* Avatars and Coin */}
+        {/* Header */}
+        <h2 style={{ fontSize: "24px", fontWeight: "700", marginBottom: "6px" }}>
+          {hasOpponent ? "Coinflip Match" : "Waiting for Opponent"}
+        </h2>
+        <p style={{ color: "#777", fontSize: "13px", marginBottom: "26px" }}>
+          #{flip.id.toString().slice(-6)}
+        </p>
+
+        {/* Player Row */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            margin: "20px 0 40px",
+            padding: "0 60px",
+            marginBottom: "24px",
           }}
         >
           {/* Creator */}
-          <div style={{ width: "33%", textAlign: "center" }}>
-            <div style={{ position: "relative", display: "inline-block" }}>
+          <div style={{ textAlign: "center", width: "30%" }}>
+            <div
+              style={{
+                position: "relative",
+                display: "inline-block",
+                boxShadow: "0 0 20px rgba(78,161,255,0.3)",
+                borderRadius: "50%",
+              }}
+            >
               <img
                 src={flip.creator.avatar}
                 alt="creator"
                 style={{
-                  width: "90px",
-                  height: "90px",
+                  width: "95px",
+                  height: "95px",
                   borderRadius: "50%",
                   border: "2px solid rgba(255,255,255,0.15)",
                   background: "#1a1f2f",
@@ -106,38 +131,36 @@ export default function CoinflipMatchModal({ flip, onClose }) {
           </div>
 
           {/* Center Coin */}
-          <div>
+          <div style={{ width: "40%" }}>
             <img
               src={flip.creator.choice === "H" ? hCoin : tCoin}
               alt="center coin"
               style={{
-                width: "90px",
-                height: "90px",
-                filter: "drop-shadow(0 0 10px rgba(255,255,255,0.3))",
+                width: "95px",
+                height: "95px",
+                filter: "drop-shadow(0 0 10px rgba(255,255,255,0.4))",
               }}
             />
-            <p
-              style={{
-                color: "#999",
-                fontSize: "13px",
-                marginTop: "8px",
-              }}
-            >
-              #{flip.id.toString().slice(-6)}
-            </p>
           </div>
 
           {/* Opponent */}
-          <div style={{ width: "33%", textAlign: "center" }}>
-            {flip.opponent ? (
+          <div style={{ textAlign: "center", width: "30%" }}>
+            {hasOpponent ? (
               <>
-                <div style={{ position: "relative", display: "inline-block" }}>
+                <div
+                  style={{
+                    position: "relative",
+                    display: "inline-block",
+                    boxShadow: "0 0 20px rgba(255,70,70,0.25)",
+                    borderRadius: "50%",
+                  }}
+                >
                   <img
                     src={flip.opponent.avatar}
                     alt="opponent"
                     style={{
-                      width: "90px",
-                      height: "90px",
+                      width: "95px",
+                      height: "95px",
                       borderRadius: "50%",
                       border: "2px solid rgba(255,255,255,0.15)",
                       background: "#1a1f2f",
@@ -159,77 +182,131 @@ export default function CoinflipMatchModal({ flip, onClose }) {
                 </h4>
               </>
             ) : (
-              <h4 style={{ color: "#777" }}>Waiting for opponent...</h4>
+              <h4 style={{ color: "#777" }}>Waiting...</h4>
             )}
           </div>
         </div>
 
-        {/* Amounts */}
+        {/* Thin Divider */}
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "30px",
+            height: "1px",
+            background: "rgba(255,255,255,0.08)",
+            margin: "18px 0 25px 0",
           }}
-        >
-          <div style={{ width: "40%", textAlign: "center" }}>
-            <div style={{ color: "#4ea1ff", fontWeight: "700", fontSize: "18px" }}>
-              <img src={orIcon} alt="OR$" style={{ width: "22px", marginRight: "6px", verticalAlign: "middle" }} />
-              {flip.creator.amount.toLocaleString()} R$
-            </div>
-            <div style={{ color: "#57b3ff", fontSize: "14px" }}>
-              {creatorPercent}% 
-            </div>
-          </div>
+        />
 
-          <div style={{ width: "40%", textAlign: "center" }}>
-            {flip.opponent && (
-              <>
-                <div style={{ color: "#4ea1ff", fontWeight: "700", fontSize: "18px" }}>
-                  <img src={orIcon} alt="OR$" style={{ width: "22px", marginRight: "6px", verticalAlign: "middle" }} />
-                  {flip.opponent.amount.toLocaleString()} R$
-                </div>
-                <div style={{ color: "#57b3ff", fontSize: "14px" }}>
-                  {opponentPercent}%
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Items list placeholder */}
+        {/* Amount Row */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-around",
+            alignItems: "center",
             padding: "0 40px",
+            marginBottom: "20px",
+          }}
+        >
+          {/* Creator Side */}
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                color: "#4ea1ff",
+                fontWeight: "700",
+                fontSize: "19px",
+                marginBottom: "4px",
+              }}
+            >
+              <img
+                src={orIcon}
+                alt="OR$"
+                style={{
+                  width: "22px",
+                  marginRight: "6px",
+                  verticalAlign: "middle",
+                }}
+              />
+              {fmt(creatorAmt)} R$
+            </div>
+            <div style={{ color: "#57b3ff", fontSize: "14px" }}>
+              {creatorPercent}%
+            </div>
+          </div>
+
+          {/* Opponent Side */}
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                color: "#4ea1ff",
+                fontWeight: "700",
+                fontSize: "19px",
+                marginBottom: "4px",
+              }}
+            >
+              <img
+                src={orIcon}
+                alt="OR$"
+                style={{
+                  width: "22px",
+                  marginRight: "6px",
+                  verticalAlign: "middle",
+                }}
+              />
+              {fmt(opponentAmt)} R$
+            </div>
+            <div style={{ color: "#57b3ff", fontSize: "14px" }}>
+              {opponentPercent}%
+            </div>
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div
+          style={{
+            height: "1px",
+            background: "rgba(255,255,255,0.08)",
+            marginBottom: "24px",
+          }}
+        />
+
+        {/* Blank Item Boxes */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-evenly",
+            gap: "20px",
           }}
         >
           <div
             style={{
               background: "#141b2b",
               borderRadius: "10px",
-              padding: "14px 20px",
+              height: "85px",
               width: "40%",
-              color: "#bbb",
+              border: "1px solid rgba(255,255,255,0.06)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#444",
             }}
           >
-            <p>Titanic Gingerbread Dragon</p>
-            <p style={{ color: "#4ea1ff", fontSize: "13px" }}>R$10.3M</p>
+            —
           </div>
 
           <div
             style={{
               background: "#141b2b",
               borderRadius: "10px",
-              padding: "14px 20px",
+              height: "85px",
               width: "40%",
-              color: "#bbb",
+              border: "1px solid rgba(255,255,255,0.06)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#444",
+              opacity: hasOpponent ? 1 : 0.4,
             }}
           >
-            <p>Titanic Dino Cat</p>
-            <p style={{ color: "#4ea1ff", fontSize: "13px" }}>R$10.1M</p>
+            —
           </div>
         </div>
       </div>

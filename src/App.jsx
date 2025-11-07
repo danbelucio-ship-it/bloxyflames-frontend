@@ -7,10 +7,16 @@ import coinIcon from "./assets/icons/coin.png";
 import tCoin from "./assets/icons/tcoin.png";
 import trophyIcon from "./assets/icons/trophy.png";
 import { CoinflipProvider } from "./context/CoinflipContext";
+import WalletModal from "./components/WalletModal"; // ✅ import modal
+import { ProfileMenu } from "./components/ProfileMenu";
+import LoginModal from "./components/LoginModal";
+
 
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [activePage, setActivePage] = useState("Home");
+  const [showWallet, setShowWallet] = useState(false); // ✅ modal state
+  const [showLogin, setShowLogin] = useState(false);
 
   // ⏳ Show loading screen for 4.6 seconds, then fade to app
   useEffect(() => {
@@ -18,12 +24,10 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  // 🔥 If still loading, show the LoadingScreen
   if (loading) {
     return <LoadingScreen onFinish={() => setLoading(false)} />;
   }
 
-  // 🌐 Once done loading, render the full app
   const navItems = [
     { name: "Home", icon: homeIcon },
     { name: "Coinflip", icon: coinIcon },
@@ -121,7 +125,10 @@ export default function App() {
                   0.00
                 </span>
               </div>
+
+              {/* ✅ Wallet Button */}
               <button
+                onClick={() => setShowWallet(true)} // opens modal
                 style={{
                   background: "linear-gradient(90deg, #ff6600 0%, #ff944d 100%)",
                   border: "none",
@@ -141,7 +148,6 @@ export default function App() {
 
           {/* RIGHT: Menu + Avatar */}
           <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-            {/* Desktop Links */}
             <div className="nav-links" style={{ display: "flex", gap: "30px" }}>
               {navItems.map((item) => (
                 <div
@@ -174,56 +180,14 @@ export default function App() {
               ))}
             </div>
 
-            {/* Avatar */}
-            <div
-              style={{
-                height: "45px",
-                width: "45px",
-                borderRadius: "50%",
-                backgroundColor: "#1c1f2a",
-                border: "2px solid rgba(255,100,0,0.7)",
-                backgroundImage: "url('/avatar.png')",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            ></div>
-
-            {/* Hamburger (Mobile) */}
-            <div
-              className="hamburger"
-              onClick={() => {
-                document
-                  .querySelector(".mobile-menu")
-                  .classList.toggle("active");
-              }}
-            >
-              <div></div>
-              <div></div>
-              <div></div>
-            </div>
-          </div>
-
-          {/* Mobile Menu Dropdown */}
-          <div className="mobile-menu">
-            {navItems.map((item) => (
-              <div
-                key={item.name}
-                onClick={() => {
-                  setActivePage(item.name);
-                  document
-                    .querySelector(".mobile-menu")
-                    .classList.remove("active");
-                }}
-              >
-                {item.name}
-              </div>
-            ))}
+            {/* ✅ Profile Menu (shows Login button until verified) */}
+            <ProfileMenu onLoginClick={() => setShowLogin(true)} />
           </div>
         </nav>
 
         {/* 🧨 Main Content Area */}
         <main style={{ flex: 1 }}>
-          {activePage === "Home" && <Home />}
+          {activePage === "Home" && <Home setActivePage={setActivePage} />}
           {activePage === "Coinflip" && <CoinflipPage />}
         </main>
 
@@ -239,7 +203,19 @@ export default function App() {
         >
           © {new Date().getFullYear()} BloxyFlames. All Rights Reserved.
         </footer>
+
+        {/* ✅ Wallet Modal */}
+        {showWallet && (
+          <WalletModal
+            onClose={() => setShowWallet(false)}
+            onDeposit={() => {
+              setShowWallet(false);
+              // Later, open your Deposit modal here
+            }}
+          />
+        )}
       </div>
+      {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
     </CoinflipProvider>
   );
 }
